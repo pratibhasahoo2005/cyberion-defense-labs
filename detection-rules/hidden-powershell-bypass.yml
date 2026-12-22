@@ -1,0 +1,31 @@
+title: Suspicious Hidden PowerShell with Execution Policy Bypass
+id: 4c7d2e91-8a53-46b0-b172-5f9c3a6d814e
+status: experimental
+description: Detects PowerShell launched with a hidden window and execution policy bypass arguments.
+references:
+    - https://attack.mitre.org/techniques/T1564/003/
+    - https://attack.mitre.org/techniques/T1059/001/
+author: Cyberion Defense Labs
+date: 2026/12/22
+tags:
+    - attack.stealth
+    - attack.t1564
+    - attack.t1564.003
+    - attack.execution
+    - attack.t1059
+    - attack.t1059.001
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection:
+        EventID: 1
+        Image|endswith: '\powershell.exe'
+        CommandLine|contains|all:
+            - '-ep bypass'
+            - '-window hidden'
+    condition: selection
+falsepositives:
+    - Authorized PowerShell administrative scripts
+    - Approved automation using hidden windows
+level: high
