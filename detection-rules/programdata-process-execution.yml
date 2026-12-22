@@ -1,0 +1,24 @@
+title: Suspicious Executable Launched From ProgramData
+id: 3a7c9e21-5d84-4f62-b190-8e2d6c4a731f
+status: experimental
+description: Detects process creation events where an executable is launched from the ProgramData directory, which may indicate suspicious execution.
+references:
+    - https://attack.mitre.org/techniques/T1204/002/
+author: Cyberion Defense Labs
+date: 2026/12/19
+tags:
+    - attack.execution
+    - attack.t1204
+    - attack.t1204.002
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection:
+        EventID: 1
+        Image|contains: '\\ProgramData\\'
+    condition: selection
+falsepositives:
+    - Legitimate applications installed in ProgramData
+    - Approved software deployment tools
+level: medium
