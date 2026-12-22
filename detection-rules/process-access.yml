@@ -1,0 +1,24 @@
+title: Suspicious LSASS Process Access
+id: 8f4a2c91-6b7d-4e31-a205-9c7f1d3e6b42
+status: experimental
+description: Detects Sysmon Process Access events targeting the LSASS process, which may indicate credential access activity.
+references:
+    - https://attack.mitre.org/techniques/T1003/001/
+author: Cyberion Defense Labs
+date: 2026/12/19
+tags:
+    - attack.credential-access
+    - attack.t1003
+    - attack.t1003.001
+logsource:
+    product: windows
+    category: process_access
+detection:
+    selection:
+        EventID: 10
+        TargetImage|endswith: '\\lsass.exe'
+    condition: selection
+falsepositives:
+    - Legitimate security software accessing LSASS
+    - Approved endpoint monitoring tools
+level: high
