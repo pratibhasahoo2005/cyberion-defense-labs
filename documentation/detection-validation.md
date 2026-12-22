@@ -13,8 +13,13 @@ Sigma rules are syntax-checked with Sigma CLI and matched against the OTRF APT29
 | [PowerShell File Creation in AppData Roaming](../detection-rules/powershell-appdata-file-creation.yml) | Passed | Completed | 8 matches across 196,081 events |
 | [PowerShell Image-Based Payload Execution](../detection-rules/powershell-image-payload-execution.yml) | Passed | Completed | 1 match across 196,081 events |
 | [Password-Protected Archive Creation with WinRAR](../detection-rules/winrar-password-protected-archive.yml) | Passed | Completed | 1 match across 196,081 events |
+| [Suspicious Hidden PowerShell with Execution Policy Bypass](../detection-rules/hidden-powershell-bypass.yml) | Passed: 0 errors, 0 condition errors, 0 issues | Completed | 1 match across 196,081 events |
 
 All five rules above passed Sigma CLI syntax validation with zero reported errors, condition errors, or issues in the tests recorded for this project.
+
+### Hidden PowerShell with execution-policy bypass
+
+The rule matched one Sysmon Event ID 1 record where PowerShell was launched with `-ep bypass` and `-window hidden`. The command line also contained image-pixel decoding and `IEX` behaviour documented in the APT29 hunt note. These arguments are suspicious in context but may also occur in approved automation; investigate the full process chain before assigning an incident verdict.
 
 ## Analyst notes
 
