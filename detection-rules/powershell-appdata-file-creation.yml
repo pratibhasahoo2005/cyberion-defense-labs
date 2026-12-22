@@ -1,0 +1,25 @@
+title: PowerShell File Creation in AppData Roaming
+id: 6d2f8a41-9c73-4e15-b602-7a5d3f8c912e
+status: experimental
+description: Detects Sysmon file creation events where PowerShell creates files in the user's AppData Roaming directory.
+references:
+    - https://attack.mitre.org/techniques/T1059/001/
+author: Cyberion Defense Labs
+date: 2026/12/19
+tags:
+    - attack.execution
+    - attack.t1059
+    - attack.t1059.001
+logsource:
+    product: windows
+    category: file_event
+detection:
+    selection:
+        EventID: 11
+        Image|endswith: '\\powershell.exe'
+        TargetFilename|contains: '\\AppData\\Roaming\\'
+    condition: selection
+falsepositives:
+    - Legitimate PowerShell scripts creating user configuration files
+    - Approved administrative automation
+level: medium
