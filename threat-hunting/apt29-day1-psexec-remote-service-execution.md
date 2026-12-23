@@ -27,6 +27,23 @@ The corresponding service activity included:
 
 The Sigma rule `psexec-remote-service-execution.yml` returned **8 matches in 196,081 events**: four PsExec client process launches and four PSEXESVC service process starts in the supplied test output. These records are consistent with four repeated PsExec execution cycles, but this count should be confirmed using process GUIDs, timestamps and target-host telemetry before asserting exact session boundaries.
 
+## Correlated network activity
+
+Further review of Sysmon Event ID 3 records identified **348 outbound TCP connection events** from `C:\\Windows\\Temp\\python.exe` to `192.168.0.4:8443`. The connections were initiated from source IP `10.0.1.6`; the user field showed `DMEVALS\\pbeesly`, while the event account field showed SYSTEM.
+
+The process GUID for the 348 network records was `{5aa8ec29-e5b8-5eac-7903-000000000400}` (PID 2172). Its process-creation event showed parent `C:\\Windows\\Temp\\python.exe` (PID 2952). That parent Python process was itself created with `PSEXESVC.exe` as its parent (PID 1624). This creates the following observed lineage:
+
+```text
+PSEXESVC.exe (PID 1624)
+  └── python.exe (PID 2952)
+        └── python.exe (PID 2172)
+              └── 348 initiated TCP connections to 192.168.0.4:8443
+```
+
+This is a strong cross-event correlation between the PsExec service-execution chain and repeated outbound connections from its Python descendant. It does **not** identify the application-layer protocol or prove command-and-control or exfiltration. The destination is a private lab IP; analysts should validate the destination role, inspect available packet/proxy telemetry, and review the Python program in a controlled environment.
+
+The associated detection is [Python Suspicious Network Connection](../detection-rules/python-suspicious-network-connection.yml), tested using [the pySigma Python matcher script](../scripts/test_sigma_network_rule.py).
+
 ## MITRE ATT&CK mapping
 
 | Technique | Name | Why it is relevant |
