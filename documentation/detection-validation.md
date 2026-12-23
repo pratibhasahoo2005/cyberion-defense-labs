@@ -677,3 +677,16 @@ Run from the project root (PowerShell):
 ## Interpretation
 
 A match means the telemetry satisfied the rule's selection criteria. It is an investigation lead, not a confirmed incident verdict. Analysts must review parent/child process chains, account, host, command line, file context, timestamps, and related network or script-block events before assigning a final classification.
+
+
+### Explicit credentials used for SMB network share access
+
+The rule passed Sigma CLI validation with zero errors, zero condition errors, and zero issues. The direct pySigma matcher examined all 15 Windows Security Event ID 4648 records and returned **4 matches** across the 196,081-event dataset. Each match satisfied the explicit-credential, CIFS target, and SMB port criteria. The four records showed account `pbeesly`, target `cifs/NASHUA`, source address `10.0.1.6`, and destination port `445`.
+
+The Sigma CLI `match` command reported `0 rules` for this JSONL log-source configuration, so its output was not treated as a dataset test result. The direct pySigma matcher loaded one rule and produced the four matches. Reproduce the test with:
+
+```powershell
+python scripts/test_sigma_explicit_credentials.py
+```
+
+This detection is a lateral-movement investigation lead mapped to [T1021.002 — SMB/Windows Admin Shares](https://attack.mitre.org/techniques/T1021/002/). Explicit-credential events and PsExec can be legitimate. Correlate source and destination host logs, account authorization, process lineage, and approved administration activity before classifying the events. The rule deliberately excludes local explicit-credential events that do not target a CIFS share over SMB.
