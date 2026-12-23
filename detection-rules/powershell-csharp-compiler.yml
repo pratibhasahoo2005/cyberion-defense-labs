@@ -1,0 +1,26 @@
+title: Suspicious CSharp Compiler Launched by PowerShell
+id: 5d8a2c71-4e93-46b0-a125-7f3c9e6d8142
+status: experimental
+description: Detects the .NET CSharp compiler launched by PowerShell with a temporary response file, which may indicate suspicious dynamic compilation.
+references:
+    - https://attack.mitre.org/techniques/T1027/004/
+author: Cyberion Defense Labs
+date: 2026/12/23
+tags:
+    - attack.stealth
+    - attack.t1027
+    - attack.t1027.004
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection:
+        EventID: 1
+        Image|endswith: '\csc.exe'
+        ParentImage|endswith: '\powershell.exe'
+        CommandLine|contains: '.cmdline'
+    condition: selection
+falsepositives:
+    - Legitimate PowerShell-based software compilation
+    - Approved developer automation
+level: medium
