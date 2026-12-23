@@ -19,7 +19,7 @@ Sigma rules are syntax-checked with Sigma CLI and matched against the OTRF APT29
 | [Suspicious CSharp Compiler Launched by PowerShell](../detection-rules/powershell-csharp-compiler.yml) | Passed: 0 errors, 0 condition errors, 0 issues | Completed | 2 matches across 196,081 events |
 | [Suspicious Python Network Connection to Port 8443](../detection-rules/python-suspicious-network-connection.yml) | Passed: 0 errors, 0 condition errors, 0 issues | Completed via pySigma Python matcher | 348 matches from 1,230 network events (196,081 total events in dataset) |
 
-All five rules above passed Sigma CLI syntax validation with zero reported errors, condition errors, or issues in the tests recorded for this project.
+All detection rules listed above passed Sigma CLI syntax validation with zero reported errors, condition errors, or issues. Rule 10's dataset test used the direct pySigma Python matcher because the Sigma CLI match command reported zero rules selected for this JSONL log-source configuration; the direct matcher loaded one rule and returned 348 matches from 1,230 network events.
 
 ### Hidden PowerShell with execution-policy bypass
 
