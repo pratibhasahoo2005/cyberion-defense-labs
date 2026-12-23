@@ -1,0 +1,25 @@
+title: Suspicious Python Network Connection to Port 8443
+id: 6a9d2c41-7e53-4b18-a092-5f3c8d1e6247
+status: experimental
+description: Detects outbound connections from Python running in a temporary directory to the observed lab destination on TCP port 8443.
+references:
+    - https://attack.mitre.org/techniques/T1571/
+author: Cyberion Defense Labs
+date: 2026/12/23
+tags:
+    - attack.t1571
+logsource:
+    product: windows
+    category: network_connection
+detection:
+    selection:
+        EventID: 3
+        Image|contains: '\Temp\python.exe'
+        DestinationIp: '192.168.0.4'
+        DestinationPort: '8443'
+        Initiated: 'true'
+    condition: selection
+falsepositives:
+    - Authorized Python applications using port 8443
+    - Approved internal testing and automation
+level: medium
