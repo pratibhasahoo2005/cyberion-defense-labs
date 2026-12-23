@@ -1,0 +1,31 @@
+title: PsExec Remote Service Execution
+id: 2b8e4c71-9d53-46a2-b817-5f3c9e1a6240
+status: experimental
+description: Detects PsExec remote execution and PSEXESVC service execution, which may indicate lateral movement through Windows administrative services.
+references:
+    - https://attack.mitre.org/techniques/T1021/002/
+    - https://attack.mitre.org/techniques/T1569/002/
+author: Cyberion Defense Labs
+date: 2026/12/23
+tags:
+    - attack.t1021.002
+    - attack.t1569.002
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_psexec:
+        EventID: 1
+        Image|endswith:
+            - '\PsExec.exe'
+            - '\PsExec64.exe'
+        CommandLine|contains: '\\'
+    selection_service:
+        EventID: 1
+        Image|endswith: '\PSEXESVC.exe'
+        ParentImage|endswith: '\services.exe'
+    condition: 1 of selection_*
+falsepositives:
+    - Authorized system administration using PsExec
+    - Approved remote service management
+level: medium
