@@ -1,0 +1,22 @@
+title: PowerShell Use of SeTakeOwnershipPrivilege
+id: 9c7e2a41-6b83-4d52-a0f1-8e5c3b7d9246
+status: experimental
+description: Detects PowerShell processes using SeTakeOwnershipPrivilege. This activity may indicate an attempt to take ownership of protected objects and requires investigation.
+references:
+    - https://attack.mitre.org/techniques/T1222/001/
+tags:
+    - attack.t1222.001
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4674
+        ProcessName|endswith: '\powershell.exe'
+        PrivilegeList: SeTakeOwnershipPrivilege
+    condition: selection
+falsepositives:
+    - Authorized PowerShell administration
+    - Legitimate system maintenance
+    - Administrative ownership changes
+level: medium
