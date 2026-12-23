@@ -1,93 +1,99 @@
 # Cyberion Defense Labs
-## Detection Engineering & Threat Hunting Engagement
+## Detection Engineering & Threat Hunting Lab
 
-**Status:** In progress  
-**Track:** Detection Engineering  
-**Primary dataset:** OTRF Mordor — APT29 Windows Day 1 telemetry
+**Project status:** Core investigations and detection content completed; final repository review in progress  
+**Focus:** Windows detection engineering, threat hunting, and incident response  
+**Dataset:** OTRF Security-Datasets — APT29 Windows Day 1 telemetry
 
-Cyberion Defense Labs is a portfolio project focused on analysing Windows security telemetry, engineering Sigma detections, mapping observed behaviour to MITRE ATT&CK, and documenting threat-hunting and incident-response investigations.
+Cyberion Defense Labs is a cybersecurity portfolio project built around the analysis of Windows security events. It demonstrates how an analyst can inspect telemetry, create and test Sigma detections, correlate related events with Python, map observed behaviours to MITRE ATT&CK, and document investigation findings.
 
-The project uses Python for dataset inspection and analysis, Sigma for portable detection rules, MITRE ATT&CK for technique mapping, and Splunk as a supporting analysis tool.
+The project uses Python, Sigma, MITRE ATT&CK, and Splunk as a supporting analysis platform. The emphasis is on evidence-based investigation: a detection match is an alert or lead for review, not automatic proof of compromise.
 
-## Objectives
+## Project highlights
 
-- Analyse publicly documented Windows event telemetry.
-- Build and validate Sigma detection rules against the selected dataset.
-- Record detection rationale, severity, and expected false positives.
-- Map detections and hunt findings to MITRE ATT&CK.
-- Develop hypothesis-driven threat hunts and incident case reports.
-- Document incident-response playbooks and IOC research.
+- **15 Sigma detection rules** covering process access, PowerShell, archive activity, remote execution, network activity, registry changes, services, scheduled tasks, and credential use.
+- **3 correlation-style detections** implemented in a Python correlation engine.
+- **2 hypothesis-driven threat hunts** with documented evidence and limitations.
+- **2 incident case reports** with timelines, assessment, and recommended response actions.
+- **3 incident-response playbooks** for suspicious PowerShell activity, PsExec/SMB lateral movement, and suspicious LSASS access.
+- **MITRE ATT&CK coverage matrix** with 20 techniques across 5 tactics, distinguishing implemented detections from review-only mappings.
+- **IOC research notes**, detection validation results, executive summary, and methodology documentation.
 
-## Dataset
+## Dataset and handling
 
-The local analysis uses the OTRF Security-Datasets APT29 Windows Day 1 JSON-lines dataset:
+The analysis uses the OTRF Security-Datasets APT29 Windows Day 1 JSON-lines dataset:
 
 `apt29_evals_day1_manual_2020-05-01225525.json`
 
-The raw dataset is intentionally **not stored in this repository** because it is approximately 367 MB. See [datasets/README.md](datasets/README.md) for source and local setup details.
+The dataset contains **196,081 events** in the analysed copy, with **0 invalid records** reported by the analysis script. The raw dataset is approximately 367 MB and is intentionally excluded from this repository. See [datasets/README.md](datasets/README.md) for source and local setup information.
 
-## Tools
+## Repository guide
+
+| Folder | Contents |
+|---|---|
+| `datasets/` | Dataset source and local setup notes; raw data is excluded |
+| `detection-rules/` | 15 Sigma detection rules |
+| `scripts/` | Python event analysis, rule-testing helpers, and correlation engine |
+| `reports/` | Correlation results in Markdown and JSON |
+| `threat-hunting/` | Two hypothesis-driven hunt reports |
+| `incident_reports/` | Two incident case reports |
+| `playbooks/` | Three incident-response playbooks |
+| `mitre_mapping/` | MITRE ATT&CK coverage matrix |
+| `documentation/` | Validation, IOC research, executive summary, and methodology |
+| `presentation/` | Final project presentation |
+
+## Key documentation
+
+- [Executive summary](documentation/executive-summary.md)
+- [Methodology](documentation/methodology.md)
+- [Detection validation report](documentation/detection-validation.md)
+- [IOC research notes](documentation/ioc-research-notes.md)
+- [MITRE ATT&CK coverage matrix](mitre_mapping/attack-coverage-matrix.md)
+- [Threat hunt 1 — PowerShell payload and archive staging](threat-hunting/apt29-day1-powershell-steganography-archive-staging.md)
+- [Threat hunt 2 — PsExec remote execution and network activity](threat-hunting/apt29-day1-psexec-remote-service-execution.md)
+- [Correlation results](reports/correlation-results.md)
+- [Final presentation](presentation/final-project-presentation.md)
+
+## Tools and technologies
 
 - Python 3
-- Sigma / sigma-cli
+- Sigma and sigma-cli
 - MITRE ATT&CK
+- Windows security telemetry / Sysmon-style event data
 - Splunk (supporting analysis)
-- Git and GitHub
+- GitHub
 
-## Repository layout
-
-```text
-cyberion-defense-labs/
-├── datasets/          # Dataset source and local setup notes (raw data excluded)
-├── detection-rules/   # Sigma detection rules
-├── documentation/     # Methodology and project documentation
-├── incident-reports/  # Incident case reports
-├── ioc-research/      # Indicator research notes
-├── mitre-mapping/     # ATT&CK coverage mapping
-├── playbooks/         # Incident response playbooks
-├── presentation/      # Final project presentation
-├── scripts/           # Python analysis utilities
-└── threat-hunting/    # Hunt hypotheses, queries, and findings
-```
-
-## Run the dataset summary script
+## Reproduce the basic event summary
 
 1. Install Python 3.
-2. Place the dataset in the local `datasets/` directory (do not commit the raw file).
-3. From the repository root, run:
+2. Obtain the dataset from its original source and place the JSON-lines file in the local `datasets/` directory. Do not commit the raw dataset.
+3. Open PowerShell at the repository root and run:
 
 ```powershell
 python scripts/analyze_events.py
 ```
 
-The script reads JSON-lines records and reports total valid events, invalid lines, common Event IDs, and event types.
+The script reports the number of valid and invalid records, common Event IDs, and event types.
 
 ## Validate Sigma rules
 
-Install `sigma-cli` separately, then run from the repository root:
+Install `sigma-cli` and run a check against an individual rule, for example:
 
 ```powershell
 sigma check detection-rules/process-access.yml
-sigma check detection-rules/programdata-process-execution.yml
-sigma check detection-rules/powershell-appdata-file-creation.yml
 ```
 
-To match a rule against the local JSON-lines dataset, use the matching Sigma backend and log-source options for the installed Sigma CLI version. Detection matches are investigation leads, **not proof of malicious activity**; each hit needs contextual review.
+The validation report documents the checks performed across the rule set. Some dataset matching was performed with direct pySigma-based helper scripts where the installed CLI/backend did not load the rule as expected; those cases are identified in the project documentation. Do not interpret a zero CLI match as proof that the behaviour was absent.
 
-## Current progress
+## Investigation and evidence limitations
 
-- [x] Selected OTRF APT29 Windows Day 1 telemetry.
-- [x] Built a Python event-summary script.
-- [x] Added three initial Sigma rules.
-- [x] Validated the process-access and ProgramData process-creation rules with sigma-cli.
-- [ ] Test and tune every rule against the dataset.
-- [ ] Expand the rule library to 15+ detections, including 3+ correlation-style detections.
-- [ ] Complete the MITRE ATT&CK coverage matrix (20+ techniques across 4+ tactics).
-- [ ] Complete 2+ hypothesis-driven threat hunts.
-- [ ] Complete 2+ incident case reports.
-- [ ] Write 3+ incident-response playbooks.
-- [ ] Add IOC research, executive summary, methodology, and final presentation.
+- The dataset is a controlled evaluation dataset, not live enterprise monitoring.
+- Rule matches and correlation results are investigation leads and require analyst validation.
+- Some observed activity may be benign or part of the evaluation scenario.
+- The available evidence does not prove data exfiltration, command-and-control, or attribution to a real-world actor.
+- Credentials and password arguments are intentionally redacted from documentation and outputs.
+- The raw dataset is not included in this repository.
 
-## Responsible interpretation
+## Project purpose
 
-This is a controlled learning and portfolio project using public research telemetry. A rule match alone does not establish compromise. Findings must be corroborated with surrounding events, process context, account activity, and other available evidence.
+This repository demonstrates practical entry-level SOC and detection-engineering workflow: telemetry review, detection logic, event correlation, ATT&CK mapping, threat hunting, incident documentation, and response planning.
