@@ -17,6 +17,7 @@ Sigma rules are syntax-checked with Sigma CLI and matched against the OTRF APT29
 | [Suspicious Rundll32 WebDAV Client Execution](../detection-rules/rundll32-webdav-client-execution.yml) | Passed: 0 errors, 0 condition errors, 0 issues | Completed | 5 matches across 196,081 events |
 | [PsExec Remote Service Execution](../detection-rules/psexec-remote-service-execution.yml) | Passed: 0 errors, 0 condition errors, 0 issues | Completed | 8 matches across 196,081 events |
 | [Suspicious CSharp Compiler Launched by PowerShell](../detection-rules/powershell-csharp-compiler.yml) | Passed: 0 errors, 0 condition errors, 0 issues | Completed | 2 matches across 196,081 events |
+| [Suspicious Python Network Connection to Port 8443](../detection-rules/python-suspicious-network-connection.yml) | Passed: 0 errors, 0 condition errors, 0 issues | Completed via pySigma Python matcher | 348 matches from 1,230 network events (196,081 total events in dataset) |
 
 All five rules above passed Sigma CLI syntax validation with zero reported errors, condition errors, or issues in the tests recorded for this project.
 
@@ -45,6 +46,20 @@ The rule matched two Sysmon Event ID 1 records in 196,081 events. Both show `csc
 
 ATT&CK reference:
 - [T1027.004 — Compile After Delivery](https://attack.mitre.org/techniques/T1027/004/)
+
+### Python network connection to port 8443
+
+The rule passed Sigma syntax validation with zero errors, condition errors, or issues. The Sigma CLI `match` command did not select the rule for JSONL matching in this environment (it reported `0 rules`), so that command's output was not treated as a test result. A direct pySigma Python matcher test loaded one rule and examined 1,230 Sysmon Event ID 3 network events; it returned 348 matches. The field inspection confirmed the matched values are strings in this dataset, including `DestinationPort: "8443"` and `Initiated: "true"`.
+
+All 348 matching events used `C:\\Windows\\Temp\\python.exe` to initiate TCP connections to `192.168.0.4:8443`. A matching process GUID was `{5aa8ec29-e5b8-5eac-7903-000000000400}` (PID 2172). Process telemetry showed this Python process was a child of another Python process (PID 2952), which itself was launched by `PSEXESVC.exe`. This establishes a process-and-network correlation in the supplied telemetry. It does not prove the protocol was HTTPS, that the traffic was command-and-control, or that data was exfiltrated. Port 8443 and the private destination IP are dataset-specific indicators and should be adapted to local baselines.
+
+ATT&CK mapping used provisionally:
+- [T1571 — Non-Standard Port](https://attack.mitre.org/techniques/T1571/). Confirm the application protocol and environment baseline before making a final technique attribution; port 8443 alone is not proof of malicious traffic.
+
+Reproduce the Python matcher test with:
+```powershell
+python scripts/test_sigma_network_rule.py
+```
 
 ## Analyst notes
 
