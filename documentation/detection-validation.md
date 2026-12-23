@@ -16,6 +16,7 @@ Sigma rules are syntax-checked with Sigma CLI and matched against the OTRF APT29
 | [Suspicious Hidden PowerShell with Execution Policy Bypass](../detection-rules/hidden-powershell-bypass.yml) | Passed: 0 errors, 0 condition errors, 0 issues | Completed | 1 match across 196,081 events |
 | [Suspicious Rundll32 WebDAV Client Execution](../detection-rules/rundll32-webdav-client-execution.yml) | Passed: 0 errors, 0 condition errors, 0 issues | Completed | 5 matches across 196,081 events |
 | [PsExec Remote Service Execution](../detection-rules/psexec-remote-service-execution.yml) | Passed: 0 errors, 0 condition errors, 0 issues | Completed | 8 matches across 196,081 events |
+| [Suspicious CSharp Compiler Launched by PowerShell](../detection-rules/powershell-csharp-compiler.yml) | Passed: 0 errors, 0 condition errors, 0 issues | Completed | 2 matches across 196,081 events |
 
 All five rules above passed Sigma CLI syntax validation with zero reported errors, condition errors, or issues in the tests recorded for this project.
 
@@ -37,6 +38,13 @@ The rule matched eight Sysmon Event ID 1 records: four PsExec client launches ta
 ATT&CK references:
 - [T1021.002 — SMB/Windows Admin Shares](https://attack.mitre.org/techniques/T1021/002/)
 - [T1569.002 — Service Execution](https://attack.mitre.org/techniques/T1569/002/)
+
+### PowerShell-launched C# compiler
+
+The rule matched two Sysmon Event ID 1 records in 196,081 events. Both show `csc.exe` launched by PowerShell with a temporary response file ending in `.cmdline`. This is consistent with dynamic compilation and merits investigation in the APT29 process chain. The compiler can also be used legitimately by software installation and developer automation, so inspect the response-file content, output DLLs, parent PowerShell script, and surrounding events before assigning malicious intent.
+
+ATT&CK reference:
+- [T1027.004 — Compile After Delivery](https://attack.mitre.org/techniques/T1027/004/)
 
 ## Analyst notes
 
