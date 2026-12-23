@@ -1,7 +1,7 @@
 # Cyberion Defense Labs
 ## Detection Engineering & Threat Hunting Lab
 
-**Project status:** Core investigations and detection content completed; final repository review in progress  
+**Project status:** Core project content completed; final documentation and portfolio review  
 **Focus:** Windows detection engineering, threat hunting, and incident response  
 **Dataset:** OTRF Security-Datasets — APT29 Windows Day 1 telemetry
 
@@ -34,7 +34,7 @@ The dataset contains **196,081 events** in the analysed copy, with **0 invalid r
 | `datasets/` | Dataset source and local setup notes; raw data is excluded |
 | `detection-rules/` | 15 Sigma detection rules |
 | `scripts/` | Python event analysis, rule-testing helpers, and correlation engine |
-| `reports/` | Correlation results in Markdown and JSON |
+| `reports/` | Published correlation-results summary in Markdown; JSON is generated locally by the correlation engine |
 | `threat-hunting/` | Two hypothesis-driven hunt reports |
 | `incident_reports/` | Two incident case reports |
 | `playbooks/` | Three incident-response playbooks |
@@ -84,7 +84,7 @@ The dataset contains **196,081 events** in the analysed copy, with **0 invalid r
 python scripts/analyze_events.py
 ```
 
-The script reports the number of valid and invalid records, common Event IDs, and event types.
+The script reports the number of valid and invalid records, common Event IDs, and event types. Run `python scripts/correlation_engine.py` to generate the local JSON and Markdown correlation outputs. The Markdown summary is included in this repository; the JSON output can be regenerated locally.
 
 ## Validate Sigma rules
 
