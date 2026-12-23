@@ -34,7 +34,7 @@ The dataset contains **196,081 events** in the analysed copy, with **0 invalid r
 | `datasets/` | Dataset source and local setup notes; raw data is excluded |
 | `detection-rules/` | 15 Sigma detection rules |
 | `scripts/` | Python event analysis, rule-testing helpers, and correlation engine |
-| `reports/` | Published correlation-results summary in Markdown; JSON is generated locally by the correlation engine |
+| `reports/` | Correlation results in Markdown and JSON |
 | `threat-hunting/` | Two hypothesis-driven hunt reports |
 | `incident_reports/` | Two incident case reports |
 | `playbooks/` | Three incident-response playbooks |
@@ -51,7 +51,8 @@ The dataset contains **196,081 events** in the analysed copy, with **0 invalid r
 - [MITRE ATT&CK coverage matrix](mitre_mapping/attack-coverage-matrix.md)
 - [Threat hunt 1 — PowerShell payload and archive staging](threat-hunting/apt29-day1-powershell-steganography-archive-staging.md)
 - [Threat hunt 2 — PsExec remote execution and network activity](threat-hunting/apt29-day1-psexec-remote-service-execution.md)
-- [Correlation results](reports/correlation-results.md)
+- [Correlation results — Markdown](reports/correlation-results.md)
+- [Correlation results — JSON](reports/correlation-results.json)
 - [Final presentation](presentation/final-project-presentation.md)
 
 ### Incident case reports and response playbooks
@@ -84,7 +85,7 @@ The dataset contains **196,081 events** in the analysed copy, with **0 invalid r
 python scripts/analyze_events.py
 ```
 
-The script reports the number of valid and invalid records, common Event IDs, and event types. Run `python scripts/correlation_engine.py` to generate the local JSON and Markdown correlation outputs. The Markdown summary is included in this repository; the JSON output can be regenerated locally.
+The script reports the number of valid and invalid records, common Event IDs, and event types. Run `python scripts/correlation_engine.py` to generate the JSON and Markdown correlation outputs in `reports/`. Both outputs are included in this repository.
 
 ## Validate Sigma rules
 
