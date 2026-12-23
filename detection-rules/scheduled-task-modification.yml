@@ -1,0 +1,26 @@
+title: Windows Scheduled Task Definition Modification
+id: 9c4e2a71-6b83-45d0-a192-7f3c5e8b6142
+status: experimental
+description: Detects Windows scheduled task modification events for security auditing and persistence investigation.
+references:
+    - https://attack.mitre.org/techniques/T1053/005/
+author: Cyberion Defense Labs
+date: 2026/12/23
+tags:
+    - attack.persistence
+    - attack.execution
+    - attack.t1053
+    - attack.t1053.005
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4702
+    condition: selection
+falsepositives:
+    - Windows Group Policy task updates
+    - Windows Update Orchestrator changes
+    - Software Protection Platform maintenance
+    - Authorized administrator task modifications
+level: low
