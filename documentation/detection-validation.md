@@ -15,6 +15,7 @@ Sigma rules are syntax-checked with Sigma CLI and matched against the OTRF APT29
 | [Password-Protected Archive Creation with WinRAR](../detection-rules/winrar-password-protected-archive.yml) | Passed | Completed | 1 match across 196,081 events |
 | [Suspicious Hidden PowerShell with Execution Policy Bypass](../detection-rules/hidden-powershell-bypass.yml) | Passed: 0 errors, 0 condition errors, 0 issues | Completed | 1 match across 196,081 events |
 | [Suspicious Rundll32 WebDAV Client Execution](../detection-rules/rundll32-webdav-client-execution.yml) | Passed: 0 errors, 0 condition errors, 0 issues | Completed | 5 matches across 196,081 events |
+| [PsExec Remote Service Execution](../detection-rules/psexec-remote-service-execution.yml) | Passed: 0 errors, 0 condition errors, 0 issues | Completed | 8 matches across 196,081 events |
 
 All five rules above passed Sigma CLI syntax validation with zero reported errors, condition errors, or issues in the tests recorded for this project.
 
@@ -28,6 +29,14 @@ The rule matched five Sysmon Event ID 1 records in 196,081 events. Each record s
 
 ATT&CK reference:
 - [T1218.011 — Rundll32](https://attack.mitre.org/techniques/T1218/011/)
+
+### PsExec remote service execution
+
+The rule matched eight Sysmon Event ID 1 records: four PsExec client launches targeting `\\NASHUA` and four `PSEXESVC.exe` processes launched by `services.exe`. This indicates repeated remote service-execution activity in the dataset. The command line contained a credential, which is redacted from the public project. PsExec has legitimate administrative uses; validate authorization, logon records and destination-host service logs. See [the PsExec threat-hunting note](../threat-hunting/apt29-day1-psexec-remote-service-execution.md).
+
+ATT&CK references:
+- [T1021.002 — SMB/Windows Admin Shares](https://attack.mitre.org/techniques/T1021/002/)
+- [T1569.002 — Service Execution](https://attack.mitre.org/techniques/T1569/002/)
 
 ## Analyst notes
 
