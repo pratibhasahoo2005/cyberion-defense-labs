@@ -76,9 +76,9 @@ A Python correlation engine was used to connect selected event categories:
 2. Qualifying Python process activity and its related network connections.
 3. Explicit credential-use events and corresponding PsExec activity.
 
-The engine generated:
-- `reports/correlation-results.json`
-- `reports/correlation-results.md`
+The engine generated two local outputs:
+- `reports/correlation-results.json` — structured output used for detailed review and the password-redaction scan.
+- `reports/correlation-results.md` — readable summary, which is committed in the GitHub repository. The JSON file can be regenerated locally by running the correlation engine.
 
 Correlation logic uses process identifiers, process ancestry, timestamps, event fields, and matching criteria appropriate to each scenario. The correlation report describes the matching logic and its limitations. Correlated records are not automatically proof of causation.
 
@@ -135,4 +135,4 @@ Validation results are recorded in `documentation/detection-validation.md` and t
 
 ## 12. Reproducibility
 
-The repository contains the analysis scripts, Sigma rules, documentation, threat-hunt notes, incident reports, playbooks, and correlation outputs used to explain the workflow. The large source dataset is not included in the GitHub repository; users must obtain it from its original source and place it in the documented dataset location before rerunning analysis.
+The repository contains the analysis scripts, Sigma rules, documentation, threat-hunt notes, incident reports, playbooks, and the Markdown correlation summary. The JSON correlation output is generated locally by the script and can be regenerated. The large source dataset is not included in the GitHub repository; users must obtain it from its original source and place it in the documented dataset location before rerunning analysis.
