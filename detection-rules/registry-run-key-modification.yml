@@ -1,0 +1,28 @@
+title: Windows Registry Run Key Modification
+id: 7b3e9a21-5c64-48d2-a091-6f2c8e4b7135
+status: experimental
+description: Detects creation or modification events under Windows Run and RunOnce registry keys, which are commonly monitored for logon persistence.
+references:
+    - https://attack.mitre.org/techniques/T1547/001/
+author: Cyberion Defense Labs
+date: 2026/12/23
+tags:
+    - attack.t1547
+    - attack.t1547.001
+logsource:
+    product: windows
+    category: registry_event
+detection:
+    selection:
+        EventID:
+            - 12
+            - 13
+        TargetObject|contains:
+            - '\CurrentVersion\Run\'
+            - '\CurrentVersion\RunOnce\'
+    condition: selection
+falsepositives:
+    - Windows Defender and other legitimate security software
+    - Approved software installation and updates
+    - Authorized startup configuration changes
+level: low
