@@ -1,0 +1,29 @@
+title: Automatic LocalSystem Service Installed by User Account
+id: 8a4d2c71-6e93-45b0-a182-7f3c9e5d6142
+status: experimental
+description: Detects automatic-start Windows services running as LocalSystem when installed by a non-machine account.
+references:
+    - https://attack.mitre.org/techniques/T1543/003/
+    - https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4697
+author: Cyberion Defense Labs
+date: 2026/12/23
+tags:
+    - attack.persistence
+    - attack.t1543
+    - attack.t1543.003
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4697
+        ServiceStartType|re: '^2$'
+        ServiceAccount: LocalSystem
+    filter_machine:
+        SubjectUserName|endswith: '$'
+    condition: selection and not filter_machine
+falsepositives:
+    - Legitimate software installations
+    - Authorized system administration
+    - Approved security software deployment
+level: medium
