@@ -54,6 +54,17 @@ The dataset contains **196,081 events** in the analysed copy, with **0 invalid r
 - [Correlation results](reports/correlation-results.md)
 - [Final presentation](presentation/final-project-presentation.md)
 
+### Incident case reports and response playbooks
+
+**Incident reports**
+- [Case 1 — PowerShell payload and archive staging](incident_reports/incident-case-01-powershell-payload-and-archive-staging.md)
+- [Case 2 — PsExec remote execution and network activity](incident_reports/incident-case-02-psexec-remote-execution-and-network-activity.md)
+
+**Response playbooks**
+- [Playbook 1 — Suspicious PowerShell payload](playbooks/playbook-01-suspicious-powershell-payload.md)
+- [Playbook 2 — PsExec and SMB lateral movement](playbooks/playbook-02-psexec-smb-lateral-movement.md)
+- [Playbook 3 — Suspicious LSASS access](playbooks/playbook-03-suspicious-lsass-access.md)
+
 ## Tools and technologies
 
 - Python 3
