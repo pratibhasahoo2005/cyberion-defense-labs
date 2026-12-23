@@ -19,6 +19,7 @@ Sigma rules are syntax-checked with Sigma CLI and matched against the OTRF APT29
 | [Suspicious CSharp Compiler Launched by PowerShell](../detection-rules/powershell-csharp-compiler.yml) | Passed: 0 errors, 0 condition errors, 0 issues | Completed | 2 matches across 196,081 events |
 | [Suspicious Python Network Connection to Port 8443](../detection-rules/python-suspicious-network-connection.yml) | Passed: 0 errors, 0 condition errors, 0 issues | Completed via pySigma Python matcher | 348 matches from 1,230 network events (196,081 total events in dataset) |
 | [Windows Registry Run Key Modification](../detection-rules/registry-run-key-modification.yml) | Passed: 0 errors, 0 condition errors, 0 issues | Completed | 2 matches across 196,081 events |
+| [Automatic LocalSystem Service Installed by User Account](../detection-rules/automatic-service-installation.yml) | Passed: 0 errors, 0 condition errors, 0 issues | Completed | 1 match across 196,081 events |
 
 All detection rules listed above passed Sigma CLI syntax validation with zero reported errors, condition errors, or issues. Rule 10's dataset test used the direct pySigma Python matcher because the Sigma CLI match command reported zero rules selected for this JSONL log-source configuration; the direct matcher loaded one rule and returned 348 matches from 1,230 network events.
 
@@ -68,6 +69,87 @@ The rule passed Sigma CLI syntax validation with zero errors, condition errors, 
 
 ATT&CK reference:
 - [T1547.001 — Registry Run Keys / Startup Folder](https://attack.mitre.org/techniques/T1547/001/)
+
+### Automatic LocalSystem service installation
+
+The rule passed Sigma CLI validation with zero errors, condition errors, or issues and matched one Security Event ID 4697 record in 196,081 events. The matching service was `javamtsup`, installed by `pbeesly`, with service image path `C:\\Windows\\System32\\javamtsup.exe`, automatic start type (`2`), and LocalSystem service account. The observation warrants investigation, but the service name and path alone do not prove maliciousness. Verify file signature, hash, parent installer, software inventory, and host change records.
+
+The rule excludes machine accounts whose subject usernames end in `# Detection Rule Validation
+
+## Validation approach
+
+Sigma rules are syntax-checked with Sigma CLI and matched against the OTRF APT29 Windows Day 1 JSONL telemetry. The raw dataset is excluded from this repository; see [dataset instructions](../datasets/README.md).
+
+## Current results
+
+| Rule | Syntax check | Dataset match test | Result |
+|---|---|---|---|
+| [Suspicious LSASS Process Access](../detection-rules/process-access.yml) | Passed | Completed | 326 matches across 196,081 events |
+| [Suspicious Executable Launched From ProgramData](../detection-rules/programdata-process-execution.yml) | Passed | Completed | 1 match across 196,081 events |
+| [PowerShell File Creation in AppData Roaming](../detection-rules/powershell-appdata-file-creation.yml) | Passed | Completed | 8 matches across 196,081 events |
+| [PowerShell Image-Based Payload Execution](../detection-rules/powershell-image-payload-execution.yml) | Passed | Completed | 1 match across 196,081 events |
+| [Password-Protected Archive Creation with WinRAR](../detection-rules/winrar-password-protected-archive.yml) | Passed | Completed | 1 match across 196,081 events |
+| [Suspicious Hidden PowerShell with Execution Policy Bypass](../detection-rules/hidden-powershell-bypass.yml) | Passed: 0 errors, 0 condition errors, 0 issues | Completed | 1 match across 196,081 events |
+| [Suspicious Rundll32 WebDAV Client Execution](../detection-rules/rundll32-webdav-client-execution.yml) | Passed: 0 errors, 0 condition errors, 0 issues | Completed | 5 matches across 196,081 events |
+| [PsExec Remote Service Execution](../detection-rules/psexec-remote-service-execution.yml) | Passed: 0 errors, 0 condition errors, 0 issues | Completed | 8 matches across 196,081 events |
+| [Suspicious CSharp Compiler Launched by PowerShell](../detection-rules/powershell-csharp-compiler.yml) | Passed: 0 errors, 0 condition errors, 0 issues | Completed | 2 matches across 196,081 events |
+| [Suspicious Python Network Connection to Port 8443](../detection-rules/python-suspicious-network-connection.yml) | Passed: 0 errors, 0 condition errors, 0 issues | Completed via pySigma Python matcher | 348 matches from 1,230 network events (196,081 total events in dataset) |
+| [Windows Registry Run Key Modification](../detection-rules/registry-run-key-modification.yml) | Passed: 0 errors, 0 condition errors, 0 issues | Completed | 2 matches across 196,081 events |
+| [Automatic LocalSystem Service Installed by User Account](../detection-rules/automatic-service-installation.yml) | Passed: 0 errors, 0 condition errors, 0 issues | Completed | 1 match across 196,081 events |
+
+All detection rules listed above passed Sigma CLI syntax validation with zero reported errors, condition errors, or issues. Rule 10's dataset test used the direct pySigma Python matcher because the Sigma CLI match command reported zero rules selected for this JSONL log-source configuration; the direct matcher loaded one rule and returned 348 matches from 1,230 network events.
+
+### Hidden PowerShell with execution-policy bypass
+
+The rule matched one Sysmon Event ID 1 record where PowerShell was launched with `-ep bypass` and `-window hidden`. The command line also contained image-pixel decoding and `IEX` behaviour documented in the APT29 hunt note. These arguments are suspicious in context but may also occur in approved automation; investigate the full process chain before assigning an incident verdict.
+
+### Rundll32 WebDAV client execution
+
+The rule matched five Sysmon Event ID 1 records in 196,081 events. Each record showed `rundll32.exe` invoking `davclnt.dll,DavSetCookie` with the same WebDAV URL, `http://192.168.0.4/webdav`. The repeated command line is a useful pivot for timeline and network correlation; five matches should not automatically be counted as five separate incidents. WebDAV activity can be legitimate, so verify destination ownership, related network events, initiating process, user context, and adjacent file activity before classifying the behaviour.
+
+ATT&CK reference:
+- [T1218.011 — Rundll32](https://attack.mitre.org/techniques/T1218/011/)
+
+### PsExec remote service execution
+
+The rule matched eight Sysmon Event ID 1 records: four PsExec client launches targeting `\\NASHUA` and four `PSEXESVC.exe` processes launched by `services.exe`. This indicates repeated remote service-execution activity in the dataset. The command line contained a credential, which is redacted from the public project. PsExec has legitimate administrative uses; validate authorization, logon records and destination-host service logs. See [the PsExec threat-hunting note](../threat-hunting/apt29-day1-psexec-remote-service-execution.md).
+
+ATT&CK references:
+- [T1021.002 — SMB/Windows Admin Shares](https://attack.mitre.org/techniques/T1021/002/)
+- [T1569.002 — Service Execution](https://attack.mitre.org/techniques/T1569/002/)
+
+### PowerShell-launched C# compiler
+
+The rule matched two Sysmon Event ID 1 records in 196,081 events. Both show `csc.exe` launched by PowerShell with a temporary response file ending in `.cmdline`. This is consistent with dynamic compilation and merits investigation in the APT29 process chain. The compiler can also be used legitimately by software installation and developer automation, so inspect the response-file content, output DLLs, parent PowerShell script, and surrounding events before assigning malicious intent.
+
+ATT&CK reference:
+- [T1027.004 — Compile After Delivery](https://attack.mitre.org/techniques/T1027/004/)
+
+### Python network connection to port 8443
+
+The rule passed Sigma syntax validation with zero errors, condition errors, or issues. The Sigma CLI `match` command did not select the rule for JSONL matching in this environment (it reported `0 rules`), so that command's output was not treated as a test result. A direct pySigma Python matcher test loaded one rule and examined 1,230 Sysmon Event ID 3 network events; it returned 348 matches. The field inspection confirmed the matched values are strings in this dataset, including `DestinationPort: "8443"` and `Initiated: "true"`.
+
+All 348 matching events used `C:\\Windows\\Temp\\python.exe` to initiate TCP connections to `192.168.0.4:8443`. A matching process GUID was `{5aa8ec29-e5b8-5eac-7903-000000000400}` (PID 2172). Process telemetry showed this Python process was a child of another Python process (PID 2952), which itself was launched by `PSEXESVC.exe`. This establishes a process-and-network correlation in the supplied telemetry. It does not prove the protocol was HTTPS, that the traffic was command-and-control, or that data was exfiltrated. Port 8443 and the private destination IP are dataset-specific indicators and should be adapted to local baselines.
+
+ATT&CK mapping used provisionally:
+- [T1571 — Non-Standard Port](https://attack.mitre.org/techniques/T1571/). Confirm the application protocol and environment baseline before making a final technique attribution; port 8443 alone is not proof of malicious traffic.
+
+Reproduce the Python matcher test with:
+```powershell
+python scripts/test_sigma_network_rule.py
+```
+
+### Windows Registry Run key modification
+
+The rule passed Sigma CLI syntax validation with zero errors, condition errors, or issues and returned two matches in 196,081 events. Both were under `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run\WindowsDefender`: one Event ID 13 value-set event and one Event ID 12 registry-object event. Earlier event inspection identified `MsMpEng.exe` (Windows Defender) as the process associated with this Run-key activity. These matches are therefore assessed as likely legitimate security-software activity in this dataset, not as a confirmed persistence incident. Validate the signing, file path, hash, and change context in a real environment.
+
+ATT&CK reference:
+- [T1547.001 — Registry Run Keys / Startup Folder](https://attack.mitre.org/techniques/T1547/001/)
+
+. Legitimate software and security-product installations can still match; tune against the local baseline.
+
+ATT&CK reference:
+- [T1543.003 — Windows Service](https://attack.mitre.org/techniques/T1543/003/)
 
 ## Analyst notes
 
