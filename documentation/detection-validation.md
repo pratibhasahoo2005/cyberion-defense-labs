@@ -18,6 +18,7 @@ Sigma rules are syntax-checked with Sigma CLI and matched against the OTRF APT29
 | [PsExec Remote Service Execution](../detection-rules/psexec-remote-service-execution.yml) | Passed: 0 errors, 0 condition errors, 0 issues | Completed | 8 matches across 196,081 events |
 | [Suspicious CSharp Compiler Launched by PowerShell](../detection-rules/powershell-csharp-compiler.yml) | Passed: 0 errors, 0 condition errors, 0 issues | Completed | 2 matches across 196,081 events |
 | [Suspicious Python Network Connection to Port 8443](../detection-rules/python-suspicious-network-connection.yml) | Passed: 0 errors, 0 condition errors, 0 issues | Completed via pySigma Python matcher | 348 matches from 1,230 network events (196,081 total events in dataset) |
+| [Windows Registry Run Key Modification](../detection-rules/registry-run-key-modification.yml) | Passed: 0 errors, 0 condition errors, 0 issues | Completed | 2 matches across 196,081 events |
 
 All detection rules listed above passed Sigma CLI syntax validation with zero reported errors, condition errors, or issues. Rule 10's dataset test used the direct pySigma Python matcher because the Sigma CLI match command reported zero rules selected for this JSONL log-source configuration; the direct matcher loaded one rule and returned 348 matches from 1,230 network events.
 
@@ -60,6 +61,13 @@ Reproduce the Python matcher test with:
 ```powershell
 python scripts/test_sigma_network_rule.py
 ```
+
+### Windows Registry Run key modification
+
+The rule passed Sigma CLI syntax validation with zero errors, condition errors, or issues and returned two matches in 196,081 events. Both were under `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run\WindowsDefender`: one Event ID 13 value-set event and one Event ID 12 registry-object event. Earlier event inspection identified `MsMpEng.exe` (Windows Defender) as the process associated with this Run-key activity. These matches are therefore assessed as likely legitimate security-software activity in this dataset, not as a confirmed persistence incident. Validate the signing, file path, hash, and change context in a real environment.
+
+ATT&CK reference:
+- [T1547.001 — Registry Run Keys / Startup Folder](https://attack.mitre.org/techniques/T1547/001/)
 
 ## Analyst notes
 
