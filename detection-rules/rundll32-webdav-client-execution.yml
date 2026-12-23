@@ -1,0 +1,27 @@
+title: Suspicious Rundll32 WebDAV Client Execution
+id: 9e3a7c21-5d84-46b2-a190-7c5e2f8d6143
+status: experimental
+description: Detects rundll32 invoking the WebDAV client DavSetCookie function with an HTTP address, which may indicate suspicious remote WebDAV activity.
+references:
+    - https://attack.mitre.org/techniques/T1218/011/
+author: Cyberion Defense Labs
+date: 2026/12/23
+tags:
+    - attack.stealth
+    - attack.t1218
+    - attack.t1218.011
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection:
+        EventID: 1
+        Image|endswith: '\rundll32.exe'
+        CommandLine|contains|all:
+            - 'davclnt.dll,DavSetCookie'
+            - 'http://'
+    condition: selection
+falsepositives:
+    - Legitimate WebDAV client operations
+    - Approved remote file-sharing activity
+level: medium
