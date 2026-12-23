@@ -14,12 +14,20 @@ Sigma rules are syntax-checked with Sigma CLI and matched against the OTRF APT29
 | [PowerShell Image-Based Payload Execution](../detection-rules/powershell-image-payload-execution.yml) | Passed | Completed | 1 match across 196,081 events |
 | [Password-Protected Archive Creation with WinRAR](../detection-rules/winrar-password-protected-archive.yml) | Passed | Completed | 1 match across 196,081 events |
 | [Suspicious Hidden PowerShell with Execution Policy Bypass](../detection-rules/hidden-powershell-bypass.yml) | Passed: 0 errors, 0 condition errors, 0 issues | Completed | 1 match across 196,081 events |
+| [Suspicious Rundll32 WebDAV Client Execution](../detection-rules/rundll32-webdav-client-execution.yml) | Passed: 0 errors, 0 condition errors, 0 issues | Completed | 5 matches across 196,081 events |
 
 All five rules above passed Sigma CLI syntax validation with zero reported errors, condition errors, or issues in the tests recorded for this project.
 
 ### Hidden PowerShell with execution-policy bypass
 
 The rule matched one Sysmon Event ID 1 record where PowerShell was launched with `-ep bypass` and `-window hidden`. The command line also contained image-pixel decoding and `IEX` behaviour documented in the APT29 hunt note. These arguments are suspicious in context but may also occur in approved automation; investigate the full process chain before assigning an incident verdict.
+
+### Rundll32 WebDAV client execution
+
+The rule matched five Sysmon Event ID 1 records in 196,081 events. Each record showed `rundll32.exe` invoking `davclnt.dll,DavSetCookie` with the same WebDAV URL, `http://192.168.0.4/webdav`. The repeated command line is a useful pivot for timeline and network correlation; five matches should not automatically be counted as five separate incidents. WebDAV activity can be legitimate, so verify destination ownership, related network events, initiating process, user context, and adjacent file activity before classifying the behaviour.
+
+ATT&CK reference:
+- [T1218.011 — Rundll32](https://attack.mitre.org/techniques/T1218/011/)
 
 ## Analyst notes
 
